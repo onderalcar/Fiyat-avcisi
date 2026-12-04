@@ -4,11 +4,6 @@ on:
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
-    inputs:
-      whatsapp_test:
-        description: Yalnızca bir WhatsApp test mesajı gönder
-        type: boolean
-        default: false
 
 concurrency:
   group: fiyat-avcisi-tarama-main
@@ -20,7 +15,7 @@ permissions:
 
 jobs:
   scan:
-    if: ${{ github.ref == 'refs/heads/main' && !inputs.whatsapp_test }}
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -66,26 +61,8 @@ jobs:
             } | gh issue create --title "Yeni telefon indirimleri · $(date -u +'%Y-%m-%d %H:%M UTC')" --body-file -
           fi
 
-      - name: Yeni indirimleri WhatsApp'ta bildir
-        env:
-          WHATSAPP_CLOUD_CONFIG: ${{ secrets.WHATSAPP_CLOUD_CONFIG }}
-        run: python whatsapp.py
-
       - name: Tarama durumunu doğrula
         if: steps.scan.outputs.status == '2'
         run: |
           echo "::error::Hiçbir mağazadan doğrulanabilir bir satış fiyatı alınamadı."
           exit 1
-
-  whatsapp_test:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.whatsapp_test
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - name: WhatsApp test mesajını gönder
-        env:
-          WHATSAPP_CLOUD_CONFIG: ${{ secrets.WHATSAPP_CLOUD_CONFIG }}
-        run: python3 whatsapp.py --test
