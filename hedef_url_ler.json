@@ -1,0 +1,7 @@
+[
+  { "marka": "Samsung", "url": "https://www.samsung.com/tr/smartphones/" },
+  { "marka": "Xiaomi", "url": "https://www.mi.com/tr/list/" },
+  { "marka": "POCO", "url": "https://www.po.co/tr/" },
+  { "marka": "Honor", "url": "https://www.honor.com/tr/phones/" },
+  { "marka": "Vivo", "url": "https://www.vivo.com/tr/products/" }
+]
