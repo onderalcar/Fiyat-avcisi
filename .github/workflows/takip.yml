@@ -2,15 +2,22 @@ name: Resmi Telefon Reel Indirim Avcisi
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
+
+concurrency:
+  group: fiyat-avcisi-tarama-main
+  cancel-in-progress: false
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   scan:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Depoyu al
         uses: actions/checkout@v4
@@ -20,98 +27,38 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Reel indirimleri tara ve raporla
+      - name: Resmî mağazaları tara
+        id: scan
         run: |
-          python - << 'EOF'
-          import json, re
-          from datetime import datetime, timezone
-          from pathlib import Path
-          from urllib.request import Request, urlopen
+          status=0
+          python takip.py || status=$?
+          if [ "$status" -ne 0 ] && [ "$status" -ne 2 ]; then
+            exit "$status"
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          cat firsat_raporu.md >> "$GITHUB_STEP_SUMMARY"
 
-          state_path = Path("fiyat_gecmisi.json")
-          report_path = Path("firsat_raporu.md")
-          targets = json.loads(Path("hedef_url_ler.json").read_text(encoding="utf-8"))
-          state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {"items": {}}
-          items = state.get("items", {})
-          now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-          esikler = [40, 30, 20, 10]
-          yeni_firsatlar = []
-
-          headers = {
-              "User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
-              "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8",
-          }
-
-          for t in targets:
-              marka = t.get("marka", "Bilinmeyen")
-              url = t.get("url", "").strip()
-              if not url:
-                  continue
-              try:
-                  req = Request(url, headers=headers)
-                  html = urlopen(req, timeout=25).read().decode("utf-8", errors="ignore")
-                  clean = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
-                  raw_prices = re.findall(r"(\d{2,3}(?:[.,]\d{3})*(?:,\d{2})?)\s*(?:TL|₺)", clean)
-                  prices = []
-                  for rp in raw_prices:
-                      try:
-                          val = float(rp.replace(".", "").replace(",", "."))
-                          if 10000.0 <= val <= 250000.0:
-                              prices.append(val)
-                      except ValueError:
-                          pass
-                  if not prices:
-                      continue
-
-                  cur_p = min(prices)
-                  max_p = max(prices)
-                  entry = items.get(url)
-                  if not entry:
-                      items[url] = {
-                          "marka": marka,
-                          "url": url,
-                          "referans_fiyat": max(cur_p, max_p),
-                          "son_fiyat": cur_p,
-                          "son_esik": 0,
-                          "guncelleme": now,
-                      }
-                      continue
-
-                  ref_p = max(entry["referans_fiyat"], cur_p)
-                  prev_p = entry["son_fiyat"]
-                  drop_pct = ((ref_p - cur_p) / ref_p * 100.0) if ref_p > 0 else 0.0
-                  inst_drop = ((prev_p - cur_p) / prev_p * 100.0) if prev_p > 0 else 0.0
-                  matched = next((e for e in esikler if drop_pct >= e), 0)
-
-                  if matched >= 10 and (matched > entry.get("son_esik", 0) or inst_drop >= 10.0):
-                      yeni_firsatlar.append(
-                          f"- **{marka}** | Reel düşüş: **%{drop_pct:.1f}** | Güncel: **{cur_p:,.0f} TL** (Ref: {ref_p:,.0f} TL) | {url}"
-                      )
-                      entry["son_esik"] = matched
-                  elif cur_p >= ref_p * 0.95:
-                      entry["son_esik"] = 0
-
-                  entry["referans_fiyat"] = ref_p
-                  entry["son_fiyat"] = cur_p
-                  entry["guncelleme"] = now
-              except Exception as e:
-                  print(f"Hata ({marka}): {e}")
-
-          state["items"] = items
-          state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-
-          if not report_path.exists():
-              report_path.write_text("# Yakalanan Reel İndirimler\n\n", encoding="utf-8")
-
-          if yeni_firsatlar:
-              with report_path.open("a", encoding="utf-8") as f:
-                  f.write(f"## {now}\n" + "\n".join(yeni_firsatlar) + "\n\n")
-          EOF
-
-      - name: Degisiklikleri kaydet
+      - name: Fiyat geçmişini kaydet
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add fiyat_gecmisi.json firsat_raporu.md
-          git diff --staged --quiet || git commit -m "chore: fiyat tarama guncellendi"
-          git push
+          git add panel/veri.json firsat_raporu.md
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: fiyat taraması güncellendi"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Yeni indirimleri GitHub'da bildir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if grep -q '^- \*\*' firsat_raporu.md; then
+            gh issue create --title "Yeni telefon indirimleri · $(date -u +'%Y-%m-%d %H:%M UTC')" --body-file firsat_raporu.md
+          fi
+
+      - name: Tarama durumunu doğrula
+        if: steps.scan.outputs.status == '2'
+        run: |
+          echo "::error::Hiçbir mağazadan doğrulanabilir bir satış fiyatı alınamadı."
+          exit 1

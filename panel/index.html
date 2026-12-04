@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1120">
+<title>Fiyat Avcısı</title>
+<link rel="stylesheet" href="stil.css">
+<script defer src="panel.js"></script>
+</head>
+<body>
+<header><div class="wrap top"><a class="wordmark" href="./"><span class="symbol" aria-hidden="true">₺</span> Fiyat Avcısı</a><a class="repo" href="https://github.com/onderalcar/Fiyat-avcisi">GitHub</a></div></header>
+<main class="wrap">
+  <section class="intro">
+    <p class="eyebrow">RESMÎ TELEFON MAĞAZALARI</p>
+    <h1>Fiyat takibi</h1>
+    <p>Güncel satış fiyatlarını ve aynı ürünün son 30 gündeki fiyat değişimini incele.</p>
+    <div id="scan" role="status">Tarama verisi yükleniyor…</div>
+  </section>
+  <div class="summary" id="summary" aria-label="Tarama özeti"></div>
+  <section class="section">
+    <div class="section-head"><h2>Takip edilen teklifler</h2><label>Marka <select id="brand" disabled><option value="">Tüm markalar</option></select></label></div>
+    <div id="products"></div>
+  </section>
+  <section class="section"><h2>Son indirimler</h2><div id="deals"></div></section>
+  <section class="section"><h2>Mağaza durumu</h2><div id="sources" class="sources"></div></section>
+</main>
+</body>
+</html>

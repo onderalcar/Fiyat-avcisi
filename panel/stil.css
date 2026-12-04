@@ -1,0 +1,36 @@
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#0a1120;color:#edf3ff;--muted:#a0afc6;--panel:#111c30;--line:#24334d;--accent:#75f4b4}
+*{box-sizing:border-box}
+body{margin:0}
+.wrap{width:min(1080px,calc(100% - 36px));margin-inline:auto}
+header{border-bottom:1px solid var(--line)}
+.top{min-height:68px;display:flex;align-items:center;justify-content:space-between}
+a{color:var(--accent);text-underline-offset:4px}
+.wordmark{display:flex;align-items:center;gap:10px;color:inherit;font-weight:750;text-decoration:none}
+.symbol{display:grid;place-items:center;background:var(--accent);color:#0a1120;width:33px;height:33px;border-radius:9px}
+.repo{font-size:.9rem;color:var(--muted)}
+.intro{padding:48px 0 28px}
+.eyebrow{color:var(--accent);font-size:.85rem;font-weight:700;letter-spacing:.12em}
+h1{margin:8px 0;font-size:clamp(2.6rem,8vw,5rem);letter-spacing:-.07em;line-height:1}
+.intro>p:not(.eyebrow),.empty,small,#scan{color:var(--muted)}
+#scan{margin-top:24px;font-size:.9rem}
+.summary,.sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.metric,.source,.row,.empty{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px}
+.metric strong{display:block;font-size:1.75rem;margin-bottom:4px;color:var(--accent)}
+.section{margin:38px 0}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h2{font-size:1.32rem;margin:0 0 12px}
+.section-head h2{margin:0}
+label{color:var(--muted);font-size:.9rem}
+select{font:inherit;color:#edf3ff;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px;margin-left:5px}
+.row{margin-bottom:8px}
+.row summary{cursor:pointer;display:grid;grid-template-columns:1fr auto;column-gap:16px;align-items:center}
+.row summary::-webkit-details-marker{display:none}
+.row summary small{display:block;margin-top:4px;overflow-wrap:anywhere}
+.price{text-align:right;font-variant-numeric:tabular-nums}
+.drop{color:var(--accent)}
+.history{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:.9rem}
+.history ul{margin:12px 0 0;padding-left:20px;color:var(--muted)}
+.history li{margin:5px 0}
+.source strong,.source small{display:block}
+.source small{margin-top:6px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}

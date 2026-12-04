@@ -1,7 +1,6 @@
 [
-  { "marka": "Samsung", "url": "https://www.samsung.com/tr/smartphones/" },
-  { "marka": "Xiaomi", "url": "https://www.mi.com/tr/list/" },
-  { "marka": "POCO", "url": "https://www.po.co/tr/" },
-  { "marka": "Honor", "url": "https://www.honor.com/tr/phones/" },
-  { "marka": "Vivo", "url": "https://www.vivo.com/tr/products/" }
+  {"marka":"Samsung","url":"https://www.samsung.com/tr/smartphones/","magaza":"www.samsung.com","urun_yolu":"/tr/smartphones/(?:[^/]+/buy|galaxy-[asmz]/[^/]+-sm-[^/]+)/?"},
+  {"marka":"Xiaomi","url":"https://www.mi.com/tr/product-list/","magaza":"www.mi.com","urun_yolu":"/tr/product/(?:(?:redmi-(?:note-)?[0-9]|xiaomi-[0-9]+(?=-|/|$))[^/]*|poco-[cfmx][0-9][^/]*)/?","katalog":true},
+  {"marka":"Honor","url":"https://trshop.honor.com/collections/phones","magaza":"trshop.honor.com","urun_yolu":"/products/honor-(?:magic|[0-9]|x[0-9])[^/]+/?"},
+  {"marka":"Vivo","url":"https://www.myvivoshop.com/","magaza":"www.myvivoshop.com","urun_yolu":"/products/vivo-[vxy]-?[0-9][^/]+/?"}
 ]
