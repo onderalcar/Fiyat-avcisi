@@ -51,10 +51,14 @@ jobs:
 
       - name: Yeni indirimleri GitHub'da bildir
         env:
+          NOTIFY_LOGIN: onderalcar
           GH_TOKEN: ${{ github.token }}
         run: |
           if grep -q '^- \*\*' firsat_raporu.md; then
-            gh issue create --title "Yeni telefon indirimleri · $(date -u +'%Y-%m-%d %H:%M UTC')" --body-file firsat_raporu.md
+            {
+              printf '@%s\n\n' "$NOTIFY_LOGIN"
+              cat firsat_raporu.md
+            } | gh issue create --title "Yeni telefon indirimleri · $(date -u +'%Y-%m-%d %H:%M UTC')" --body-file -
           fi
 
       - name: Tarama durumunu doğrula
